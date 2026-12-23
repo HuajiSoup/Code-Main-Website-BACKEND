@@ -3,6 +3,7 @@ import { failJSON, HttpError } from "./src/utils/request";
 import { blogApp, initBlogSystem } from "./src/components/Database/blogs";
 import { initUploadSystem, uploadApp } from "./src/components/File/upload";
 import { initToySystem, toyApp } from "./src/components/Database/toys";
+import { cors } from "hono/cors";
 
 const EDIT_TOKEN = process.env.MYSELF_TOKEN ?? Math.random().toString();
 
@@ -13,6 +14,11 @@ await initUploadSystem();
 
 console.log("Server is now loading...");
 const app = new Hono();
+
+app.use("/api/*", cors({
+    origin: "*",
+    allowMethods: ["GET", "POST", "PUT", "DELETE"],
+}));
 
 app.on(["POST", "PUT", "DELETE"], "/api/*", async (c, next) => {
     const author = c.req.header("Authorization");
